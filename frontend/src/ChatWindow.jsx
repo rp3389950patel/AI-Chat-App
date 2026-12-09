@@ -4,11 +4,47 @@ import "./ChatWindow.css";
 import { MyContext } from "./MyContext.jsx";
 import { BeatLoader } from "react-spinners";
 import Chat from "./Chat.jsx"
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
 const ChatWindow = () => {
     const { prompt, setPrompt, reply, setReply, currThreadId, prevChats, setPrevChats, setNewChat } = useContext(MyContext);
     const [loading, setLoading] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
+    const [isListening, setIsListening] = useState(false);
+    const startListening = () => {
+        if (!SpeechRecognition) {
+            alert("Speech Recognition is not supported in this browser.");
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+
+        recognition.lang = "en-IN";
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        recognition.onstart = () => {
+            setIsListening(true);
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            setPrompt(prev => prev ? prev + " " + transcript : transcript);
+        };
+
+        recognition.onerror = (event) => {
+            console.log("Voice error:", event.error);
+        };
+
+        recognition.onend = () => {
+            setIsListening(false);
+        };
+
+        recognition.start();
+    };
+
+
+
     const getReply = async () => {
         setLoading(true);
         setNewChat(false)
@@ -145,16 +181,19 @@ const ChatWindow = () => {
                             <span className="tooltip">Get a smarter answer</span>
                         </button>
 
-                        <button className="mic">
+                        <button
+                            className={`mic ${isListening ? "listening" : ""}`}
+                            onClick={startListening}
+                            title="Speak your question"
+                        >
                             <i className="fa-solid fa-microphone"></i>
-                            <span className="tooltip">Dictate Ctl+Shift+D</span>
-
+                            <span className="tooltip">
+                                {isListening ? "Listening..." : "Start Dictation"}
+                            </span>
                         </button>
 
-                        <button className="voice">
-                            <i className="fa-brands fa-soundcloud"></i>
-                            <span className="tooltip">Start Voice</span>
-                        </button>
+
+
 
                     </div>
 

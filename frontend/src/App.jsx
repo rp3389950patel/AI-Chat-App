@@ -1,39 +1,3 @@
-// import './App.css'
-// import Sidevar from './Sidevar.jsx'
-// import ChatWindow from './ChatWindow.jsx'
-// import { MyContext } from './MyContext.jsx'
-// import { useState } from 'react'
-// import { v1 as uuidv1 } from "uuid"
-// function App() {
-
-//   const [prompt, setPrompt] = useState("");
-//   const [reply, setReply] = useState(null);
-//   const [currThreadId, setCurrThreadId] = useState(() => uuidv1());
-//   const [prevChats, setPrevChats] = useState([]);//all prev chat store
-//   const [newChat, setNewChat] = useState(true);
-//   const [allThreads, setAllThreads] = useState([]);
-
-//   const providerValues = {
-//     prompt, setPrompt,
-//     reply, setReply,
-//     currThreadId, setCurrThreadId,
-//     newChat, setNewChat,
-//     prevChats, setPrevChats,
-//     allThreads, setAllThreads
-//   };
-
-//   return (
-//     <div className='main'>
-//       <MyContext.Provider value={providerValues}>
-//         <Sidevar />
-//         <ChatWindow />
-//       </MyContext.Provider>
-//     </div>
-//   )
-// }
-
-// export default App
-
 
 import './App.css';
 import Sidevar from './Sidevar.jsx';
@@ -66,21 +30,6 @@ function App() {
     return null;
   });
 
-  const providerValues = {
-    prompt,
-    setPrompt,
-    reply,
-    setReply,
-    currThreadId,
-    setCurrThreadId,
-    newChat,
-    setNewChat,
-    prevChats,
-    setPrevChats,
-    allThreads,
-    setAllThreads,
-  };
-
   const handleLogin = (userData, token) => {
     if (!userData || !token) {
       console.error('Login response is missing user data or token.');
@@ -105,6 +54,23 @@ function App() {
     setCurrThreadId(uuidv1());
   };
 
+  const providerValues = {
+    prompt,
+    setPrompt,
+    reply,
+    setReply,
+    currThreadId,
+    setCurrThreadId,
+    newChat,
+    setNewChat,
+    prevChats,
+    setPrevChats,
+    allThreads,
+    setAllThreads,
+    user,
+    handleLogout,
+  };
+
   return (
     <MyContext.Provider value={providerValues}>
       {!user ? (
@@ -113,14 +79,6 @@ function App() {
         <div className="main">
           <Sidevar />
           <ChatWindow />
-
-          {/* <button
-            type="button"
-            onClick={handleLogout}
-            className="logout-btn"
-          >
-            Logout
-          </button> */}
         </div>
       )}
     </MyContext.Provider>

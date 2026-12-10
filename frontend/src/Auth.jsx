@@ -18,8 +18,13 @@ function Auth({ onLogin }) {
         try {
             const endpoint = isSignup ? "signup" : "signin";
 
+            // Local development + Render deployment
+            const API_BASE_URL = "https://ai-chat-app-awv3.onrender.com";
+
+            console.log("API URL:", API_BASE_URL);
+
             const response = await fetch(
-                `http://localhost:8080/api/auth/${endpoint}`,
+                `${API_BASE_URL}/api/auth/${endpoint}`,
                 {
                     method: "POST",
                     headers: {
@@ -36,7 +41,9 @@ function Auth({ onLogin }) {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || "Something went wrong");
+                throw new Error(
+                    data.message || "Something went wrong"
+                );
             }
 
             if (isSignup) {
@@ -46,19 +53,23 @@ function Auth({ onLogin }) {
                 setPassword("");
             } else {
                 if (typeof onLogin !== "function") {
-                    throw new Error(
-                        "onLogin function missing. App.jsx mein <Auth onLogin={handleLogin} /> check karo."
-                    );
+                    throw new Error("Login function missing.");
                 }
 
                 if (!data.user || !data.token) {
-                    throw new Error("Login response mein user ya token missing hai.");
+                    throw new Error(
+                        "Login response mein user ya token missing hai."
+                    );
                 }
 
                 onLogin(data.user, data.token);
             }
         } catch (error) {
-            setMessage(error.message || "Server se connect nahi ho paya.");
+            console.error("Authentication error:", error);
+
+            setMessage(
+                error.message || "Server se connect nahi ho paya."
+            );
         } finally {
             setLoading(false);
         }
@@ -68,8 +79,11 @@ function Auth({ onLogin }) {
         <div className="auth-container">
             <form className="auth-card" onSubmit={handleSubmit}>
                 <h1>Welcome to ChatGPT</h1>
+
                 <p className="auth-subtitle">
-                    {isSignup ? "Create your account" : "Sign in to continue"}
+                    {isSignup
+                        ? "Create your account"
+                        : "Sign in to continue"}
                 </p>
 
                 {isSignup && (
@@ -117,6 +131,7 @@ function Auth({ onLogin }) {
                     {isSignup
                         ? "Already have an account?"
                         : "Don't have an account?"}{" "}
+
                     <span
                         onClick={() => {
                             setIsSignup(!isSignup);

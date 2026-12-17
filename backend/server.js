@@ -6,6 +6,7 @@ import "dotenv/config";
 import mongoose from "mongoose";
 import ChatRoutes from "./routes/chat.js"
 import AuthRoutes from "./routes/auth.js";
+import UploadRoutes from "./routes/upload.js";
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.use(cors());
 
 app.use("/api", ChatRoutes);
 app.use("/api/auth", AuthRoutes);
+app.use("/api", UploadRoutes);
 app.get("/api/auth/test", (req, res) => {
     res.json({ message: "Auth route is working!" });
 });
